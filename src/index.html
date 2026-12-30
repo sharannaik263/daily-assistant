@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' app: blob: data:; script-src 'self' app: blob: 'unsafe-eval' 'wasm-unsafe-eval'; worker-src 'self' app: blob:; style-src 'self' app: 'unsafe-inline'; img-src 'self' app: blob: data: https: http:; media-src 'self' app: radio: blob: data: https:; connect-src 'self' app: radio: blob: data: https: http:; font-src 'self' app: data:">
+  <title>Daily Assistant</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- blurred photo behind the dashboard page -->
+  <div id="ambient" aria-hidden="true"><div class="amb-layer"></div><div class="amb-layer"></div></div>
+
+  <div id="pager" data-page="0">
+    <div id="track">
+
+      <!-- ============ PAGE 1: home / ambient screen ============ -->
+      <section class="page" id="home">
+        <div class="home-stage" id="homeStage"></div>
+        <div class="home-shade" aria-hidden="true"></div>
+
+        <button class="home-rem hidden" id="homeRem"></button>
+
+        <div class="home-bottom">
+          <button class="home-news" id="homeNews" title="Open news"></button>
+          <div class="home-right">
+            <button class="home-clock" id="homeClockBtn" title="Clocks & time zones">
+              <span class="home-wx" id="homeWx" title="Weather details"></span>
+              <span class="home-time-wrap"><span class="home-time" id="homeTime">--:--</span><span class="home-day" id="homeDay"></span></span>
+            </button>
+            <button class="home-zones" id="homeZones" title="Clocks & time zones"></button>
+          </div>
+        </div>
+
+        <div class="home-controls">
+          <button class="icon-btn" id="hPrev" data-icon="prev" title="Previous photo (←)"></button>
+          <button class="icon-btn" id="hPlay" data-icon="pause" title="Pause slideshow"></button>
+          <button class="icon-btn" id="hNext" data-icon="next" title="Next photo (→)"></button>
+        </div>
+        <div class="ph-empty hidden" id="homeEmpty">
+          <div class="ph-empty-icon" data-icon="photo"></div>
+          <h3>Your photo slideshow</h3>
+          <p>Pick a folder of photos and they'll fill this screen.</p>
+          <button class="btn primary" data-act="chooseFolder">Choose photo folder</button>
+        </div>
+      </section>
+
+      <!-- ============ PAGE 2: detailed dashboard ============ -->
+      <section class="page" id="dashPage">
+        <main id="dash">
+          <section class="col col-left">
+            <div class="card clock-card" id="clockCard" title="Clocks & time zones">
+              <div class="greet" id="greet">Good morning</div>
+              <div class="time"><span id="tHM">--:--</span><span class="time-side"><span id="tAmpm"></span><span id="tSec"></span></span></div>
+              <div class="date" id="tDate"></div>
+              <div class="dash-zones" id="dashZones"></div>
+              <div class="nextup" id="nextUp"></div>
+            </div>
+            <div class="card weather-card" id="weather"><div class="loading-line">Loading weather…</div></div>
+          </section>
+
+          <section class="col col-center">
+            <div class="card photo-card" id="photoCard">
+              <div class="ph-stage" id="phStage"></div>
+              <div class="ph-empty hidden" id="phEmpty">
+                <div class="ph-empty-icon" data-icon="photo"></div>
+                <h3>Your photo slideshow</h3>
+                <p>Pick a folder of photos and they'll play here.</p>
+                <button class="btn primary" data-act="chooseFolder">Choose photo folder</button>
+              </div>
+              <div class="ph-caption" id="phCaption"></div>
+              <div class="ph-controls">
+                <button class="icon-btn" id="phPrev" title="Previous photo" data-icon="prev"></button>
+                <button class="icon-btn" id="phPlay" title="Pause / play" data-icon="pause"></button>
+                <button class="icon-btn" id="phNext" title="Next photo" data-icon="next"></button>
+                <button class="icon-btn" id="phFull" title="Back to home screen" data-icon="expand"></button>
+              </div>
+            </div>
+            <div class="card radio-card" id="radioCard"></div>
+          </section>
+
+          <section class="col col-right">
+            <div class="card news-card">
+              <header class="card-head">
+                <h2><span data-icon="news"></span>Top News</h2>
+                <button class="icon-btn sm" id="newsRefresh" title="Refresh news" data-icon="refresh"></button>
+              </header>
+              <div id="newsFeature" class="news-feature"></div>
+              <ol id="newsList" class="news-list"></ol>
+            </div>
+
+            <div class="card tasks-card hidden" id="tasksCard">
+              <header class="card-head tabs">
+                <button class="tab active" data-tab="reminders"><span data-icon="bell"></span>Reminders <span class="count" id="remCount"></span></button>
+                <button class="tab" data-tab="notes"><span data-icon="note"></span>Notes <span class="count" id="noteCount"></span></button>
+              </header>
+              <div class="tab-body" id="tabReminders"><ul class="item-list" id="remList"></ul></div>
+              <div class="tab-body hidden" id="tabNotes"><ul class="item-list" id="noteList"></ul></div>
+              <form class="quick-add" id="quickAdd" autocomplete="off">
+                <input id="quickInput" placeholder="Add a reminder… e.g. call mom at 5pm">
+                <button class="icon-btn sm" title="Add" data-icon="plus"></button>
+              </form>
+            </div>
+          </section>
+        </main>
+      </section>
+    </div>
+  </div>
+
+  <div class="pager-dots" id="pagerDots"><button data-page="0" title="Home"></button><button data-page="1" title="Details"></button></div>
+
+  <!-- floating toolbar (appears when the mouse moves) -->
+  <div class="toolbar" id="toolbar">
+    <button class="icon-btn" id="btnTalk" title="Talk (Space)" data-icon="mic"></button>
+    <button class="icon-btn" id="btnType" title="Type a command (/)" data-icon="keyboard"></button>
+    <button class="icon-btn" id="btnSettings" title="Settings (Ctrl+,)" data-icon="settings"></button>
+    <button class="icon-btn" id="btnFullscreen" title="Toggle full screen (F11)" data-icon="expand"></button>
+    <button class="icon-btn" id="btnPower" title="Minimize / quit" data-icon="power"></button>
+    <div class="power-menu hidden" id="powerMenu">
+      <button data-act="minimize">Minimize</button>
+      <button data-act="fullscreen">Exit full screen</button>
+      <button data-act="reload">Restart app</button>
+      <button data-act="quit" class="danger">Quit</button>
+    </div>
+  </div>
+
+  <!-- voice / command bar: hidden until invoked -->
+  <footer id="bar" class="bar">
+    <button id="orb" class="orb" title="Talk (Space)">
+      <span class="orb-glow"></span><span class="orb-core"></span><span class="orb-mic" data-icon="mic"></span>
+    </button>
+    <div class="bar-text">
+      <div id="barStatus" class="bar-status">Starting voice…</div>
+      <div id="barTranscript" class="bar-transcript"></div>
+    </div>
+    <form id="askForm" class="ask" autocomplete="off">
+      <input id="askInput" placeholder="Type a command or question…">
+    </form>
+    <button class="icon-btn sm bar-close" id="barClose" data-icon="close" title="Close"></button>
+  </footer>
+
+  <!-- assistant reply bubble -->
+  <div id="reply" class="reply hidden">
+    <div class="reply-head"><span class="reply-q" id="replyQ"></span><button class="icon-btn xs" id="replyClose" data-icon="close"></button></div>
+    <div class="reply-body" id="replyBody"></div>
+  </div>
+
+  <!-- detail sheet (time / weather / news / reminders) -->
+  <div id="sheetScrim" class="scrim sheet-scrim hidden"></div>
+  <div id="sheet" class="sheet hidden" role="dialog">
+    <header class="sheet-head">
+      <h2 id="sheetTitle"></h2>
+      <div class="sheet-actions" id="sheetActions"></div>
+      <button class="icon-btn" id="sheetClose" data-icon="close" title="Close (Esc)"></button>
+    </header>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+
+  <!-- reminder alert -->
+  <div id="alert" class="alert hidden">
+    <div class="alert-card">
+      <div class="alert-bell" data-icon="bell"></div>
+      <div class="alert-kind" id="alertKind">Reminder</div>
+      <div class="alert-text" id="alertText"></div>
+      <div class="alert-time" id="alertTime"></div>
+      <div class="alert-actions">
+        <button class="btn" id="alertSnooze">Snooze 10 min</button>
+        <button class="btn primary" id="alertDone">Done</button>
+      </div>
+      <div class="alert-hint">Say “stop” or “snooze”</div>
+    </div>
+  </div>
+
+  <!-- severe weather warning (only for life-threatening alerts) -->
+  <div id="wxWarn" class="alert wx-warn hidden">
+    <div class="alert-card">
+      <div class="alert-bell warn-icon" data-icon="zap"></div>
+      <div class="alert-kind" id="wxWarnKind">Weather warning</div>
+      <div class="alert-text" id="wxWarnTitle"></div>
+      <div class="alert-time" id="wxWarnTime"></div>
+      <p class="wx-warn-instr" id="wxWarnInstr"></p>
+      <div class="alert-actions">
+        <button class="btn" id="wxWarnDetails">Details</button>
+        <button class="btn primary" id="wxWarnOk">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- first run setup -->
+  <div id="setup" class="setup hidden">
+    <div class="setup-card">
+      <div class="setup-logo" data-icon="mic"></div>
+      <h1>Welcome</h1>
+      <p class="setup-sub">A few quick choices and you're done. You can change all of these later in Settings.</p>
+      <label class="setup-row"><span>Your name</span><input id="setupName" placeholder="e.g. Sharan"></label>
+      <label class="setup-row"><span>Wake phrase</span><input id="setupWake" placeholder="hey surface"></label>
+      <div class="setup-row"><span>Photos</span><div class="setup-inline"><span id="setupFolder" class="setup-folder">Pictures folder</span><button class="btn sm" id="setupChoose">Choose…</button></div></div>
+      <label class="setup-check"><input type="checkbox" id="setupIndia" checked><span>Also show <b>India</b> time on the home screen</span></label>
+      <button class="btn primary big" id="setupDone">Start</button>
+    </div>
+  </div>
+
+  <!-- settings drawer -->
+  <div id="settingsScrim" class="scrim hidden"></div>
+  <aside id="settings" class="settings hidden" aria-label="Settings">
+    <header class="settings-head">
+      <h2>Settings</h2>
+      <button class="icon-btn" id="settingsClose" data-icon="close"></button>
+    </header>
+    <div class="settings-body" id="settingsBody"></div>
+  </aside>
+
+  <div id="dim" aria-hidden="true"></div>
+  <div id="toast" class="toast"></div>
+
+  <script src="vendor/vosk.js"></script>
+  <script src="vendor/hls.light.min.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/util.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/clock.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/news.js"></script>
+  <script src="js/photos.js"></script>
+  <script src="js/reminders.js"></script>
+  <script src="js/speech.js"></script>
+  <script src="js/brain.js"></script>
+  <script src="js/alerts.js"></script>
+  <script src="js/radio.js"></script>
+  <script src="js/home.js"></script>
+  <script src="js/settings-ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

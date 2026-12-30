@@ -1,0 +1,5 @@
+*.gz binary
+*.woff2 binary
+*.ico binary
+*.png binary
+src/vendor/* -diff
