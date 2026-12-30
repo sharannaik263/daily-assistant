@@ -19,19 +19,18 @@ Everything is free. No accounts are needed for the core features.
 
 ## Install
 
-Open the `dist` folder and choose either:
+Download one of these from the **[latest release](https://github.com/sharannaik263/daily-assistant/releases/latest)**:
 
-* **`Daily Assistant Setup 1.3.0.exe`**: a normal installer with Start menu and desktop shortcuts.
+* **`Daily-Assistant-Setup-1.3.0.exe`**: a normal installer with Start menu and desktop shortcuts.
 * **`DailyAssistant-Portable-1.3.0-x64.exe`**: a single file you can run from anywhere, even a USB stick.
 
-Copy either file to the Surface and run it. Windows SmartScreen may warn because the app isn't
-code‑signed: click **More info → Run anyway**. The first launch shows a one‑screen setup
-(name, wake phrase, photo folder, India clock).
+Needs 64‑bit Windows. SmartScreen may warn because the app isn't code‑signed: click **More info → Run anyway**.
+The first launch shows a one‑screen setup (name, wake phrase, photo folder, optional India clock).
 
 ## The two screens
 
 * **Home screen** (what you see most of the time): your photos fill the screen, with just the time, the weather,
-  your extra clocks (e.g. India) and one news headline that rotates (every 20 seconds by default, adjustable in Settings ? Home screen) and updates as new stories arrive. Swipe the headline left or right to flip through the top 10 stories.
+  your extra clocks (e.g. India) and one news headline that rotates (every 20 seconds by default, adjustable in Settings → Home screen) and updates as new stories arrive. Swipe the headline left or right to flip through the top 10 stories.
   A reminder chip appears only when something is due in the next 24 hours.
   Tap the **time** for clocks & time zones, the **weather** for the full forecast, or the **headline** for all the news.
 * **Dashboard**: swipe left (drag with a finger or mouse, two‑finger swipe on a touchpad, or press **D**) for the
@@ -65,8 +64,8 @@ top of the screen so the keyboard never covers it.
   show as a coloured banner in the dashboard weather card. Tap it for the full details and instructions, or ask
   "any weather alerts?". Only **life‑threatening** warnings (tornado warning, extreme wind, flash‑flood
   emergency…) interrupt the home screen, once, with a spoken warning. You can turn that off in
-  *Settings → Location → Speak urgent warnings*. Alerts are US‑only and follow your location, so after the move
-  check that *Settings → Location* shows Minnesota (or search for your city).
+  *Settings → Location → Speak urgent warnings*. Alerts are US‑only and follow your location, so check
+  that *Settings → Location* shows the right city. Don't rely on this app as your only source of emergency warnings.
 
 ## Using it
 
@@ -108,7 +107,7 @@ spoken softly.
 | Esc | Close whatever is open |
 | Ctrl + Q | Quit |
 
-## Settings worth changing (gear icon, bottom right)
+## Settings worth changing (gear icon in the toolbar)
 
 * **Photos → Choose folder…**: by default it uses your Pictures folder.
 * **Photos → Change photo every**: anywhere from 5 seconds to 30 minutes.
@@ -139,7 +138,8 @@ Use **Settings → Test AI** to check what's working.
 
 ## Windows 8 notes
 
-* Built on Electron 22, the last version that supports Windows 7, 8 and 8.1.
+* Built on Electron 22, the last version that supports Windows 7, 8 and 8.1. That version no longer gets
+  security updates. Tested on Windows 10; not yet tested on a real Windows 7 or 8 device.
 * Works on 64‑bit Windows 8 / 8.1 devices such as the Surface Pro, Pro 2 and Pro 3.
   **Surface RT and Surface 2 (Windows RT) cannot run desktop apps.**
 * For 32‑bit Windows, build with `npm run dist:all` (adds an ia32 build).
@@ -148,8 +148,17 @@ Use **Settings → Test AI** to check what's working.
 
 ## Your data
 
-Settings, reminders and notes are stored as JSON in `%APPDATA%\daily-assistant\`.
-Voice audio never leaves the PC. Only questions sent to a cloud AI (if you choose one) go online.
+Settings, reminders and notes (and any AI key you add) are stored as plain JSON in `%APPDATA%\Daily Assistant\`.
+There are no accounts, analytics or tracking. Voice audio is processed on the PC and never uploaded.
+
+What does go online:
+
+* **Location**: your approximate location is looked up from your IP address (ipwho.is / geojs.io) unless you set a city.
+  It is sent to Open‑Meteo for the weather and, in the US, to the National Weather Service for alerts.
+* **News and radio** are fetched from the sources listed above.
+* **Open questions** (anything that isn't a built‑in command) go, as text, to the first service that answers: Ollama,
+  your cloud AI if you added a key, Pollinations, then Wikipedia. AI services also get your first name (if set), city,
+  the time and the weather for context. To keep questions offline, set *Settings → Answer questions with* to **Off**.
 
 ## For developers
 
@@ -167,3 +176,6 @@ alerts), `weather.js`, `news.js`, `photos.js`, `settings-ui.js`.
 If `npm run dist` fails with "Cannot create symbolic link", enable Windows Developer Mode, or extract
 `%LOCALAPPDATA%\electron-builder\Cache\winCodeSign\*.7z` into a `winCodeSign-2.6.0` folder next to it.
 
+## Licence
+
+[MIT](LICENSE). Bundled third‑party components keep their own licences: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
